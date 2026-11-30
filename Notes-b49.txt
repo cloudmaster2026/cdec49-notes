@@ -899,6 +899,10 @@ module {}
 terraform {}
 
 
+Arguments Refrence -> what we gives in the script
+Attribute_refrence -> what we get after resource creation
+
+
 
 vi provider.tf
 
@@ -920,4 +924,36 @@ resource "aws_instance" "block1" {
   instance_type = "t3.micro"
   key_name  = "tf-key"
   security_groups = ["default"]
+}
+
+
+
+provider "aws" {
+  region = "us-west-1"
+}
+
+resource "aws_security_group" "my-sg" {
+    name = "my-sg"
+    description = "to open ssh and http"
+
+    ingress {
+      from_port = 22
+      to_port = 22
+      cidr_blocks = ["0.0.0.0/0"]
+      protocol = "TCP"
+    }
+
+    ingress {
+      from_port = 80
+      to_port = 80
+      cidr_blocks = ["0.0.0.0/0"]
+      protocol = "TCP"
+    }
+}
+
+resource "aws_instance" "block1" {
+  ami = "ami-0365b80399e44652e"
+  instance_type = "t3.micro"
+  key_name  = "nck"
+  vpc_security_group_ids = [aws_security_group.my-sg.id]
 }
