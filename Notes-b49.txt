@@ -892,9 +892,9 @@ Types of Block:
  
 provider block {} -> it tells machine which cloud provider to be use eg-  aws, gcp, azure
 resource {}  -> what resource to be create by the script
-variable {}
-output {}
-data {}
+variable {}  ->  Block use to prevent values to get hardcode
+output {} -> 
+data {} ->  A block written to call existing infra available on cloud, created via console into your terrform script.
 module {}
 terraform {}
 
@@ -957,3 +957,60 @@ resource "aws_instance" "block1" {
   key_name  = "nck"
   vpc_security_group_ids = [aws_security_group.my-sg.id]
 }
+
+
+----
+
+variable "i_type" {
+  default = "t3.micro"
+}
+variable  "image_id" {
+  default = "ami-0365b80399e44652e"
+}
+variable  "key" {
+  default = "nck"
+}
+
+
+resource "aws_instance" "block1" {
+  ami = var.image_id
+  instance_type = var.i_type
+  key_name  = var.key
+  security_groups = ["default"]
+}
+
+
+$ terraform plan --var i_type=t3.large --var key=demo
+
+
+vi prod.tfvar
+
+image_id = "abcd"
+i_type = "c7i-flex.xlarge"
+key = "my-key"
+
+
+vi stage.tfvar
+
+image_id = "xyz"
+i_type = "t3.small"
+key = "stage-key"
+
+terraform  plan --var-file=prod.tfvar
+
+
+
+
+data "aws_subnet" "my_subnet" {
+   id = "subnet-0b831ae94ad26ffcd"
+}
+
+resource "aws_instance" "block1" {
+  ami = var.image_id
+  instance_type = var.i_type
+  key_name  = var.key
+  vpc_security_group_ids = [new sg in custom vpc]
+  subnet_id = data.aws_subnet.my_subnet.id
+}
+
+
