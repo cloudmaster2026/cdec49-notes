@@ -1056,3 +1056,4 @@ resource "aws_autoscaling_policy" "my-ttp" {
   }
 }
 
+Task: create a load balancer by terraform
