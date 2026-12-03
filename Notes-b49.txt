@@ -1014,3 +1014,45 @@ resource "aws_instance" "block1" {
 }
 
 
+ASG -> Name, Launch template, group size, scaling policy
+
+
+
+creating launch template:
+
+
+resource "aws_launch_template" "my-lt" {
+   image_id = "ami-0365b80399e44652"
+   key_name = "nck"
+   security_group_names = ["default"]
+   instance_type = "t3.micro"
+}
+
+resource "aws_autoscaling_group" "my-asg" {
+     name               = "my-asg"
+     desired_capacity   = 2
+     max_size           = 3
+     min_size           = 1
+     availability_zones = ["ap-south-1a","ap-south-1b"]
+     health_check_grace_period = 120
+     
+     launch_template {
+        id      = aws_launch_template.my-lt.id
+        version = "$Latest"
+    }
+}
+
+resource "aws_autoscaling_policy" "my-ttp" {
+    name  = "my-ttp"
+    autoscaling_group_name  = aws_autoscaling_group.my-asg.name
+    policy_type = "TargetTrackingScaling"
+    
+    target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+
+    target_value = 40.0
+  }
+}
+
