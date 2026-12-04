@@ -895,7 +895,7 @@ resource {}  -> what resource to be create by the script
 variable {}  ->  Block use to prevent values to get hardcode
 output {} -> 
 data {} ->  A block written to call existing infra available on cloud, created via console into your terrform script.
-module {}
+module {} -> Block use to reuse the existing modules. {Reuseabilit}
 terraform {}
 
 
@@ -1057,3 +1057,20 @@ resource "aws_autoscaling_policy" "my-ttp" {
 }
 
 Task: create a load balancer by terraform
+
+
+provider "aws" {
+ region = "us-west-1"
+}
+
+module "server" {
+   source = "../../scripts/instance"
+
+   image_id = "ami-0365b80399e44652e"
+   i_type = "t3.small"
+   key_pair = "nck"
+}
+
+
+Task : create VPC
+       create SG script and call it by module
