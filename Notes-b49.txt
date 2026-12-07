@@ -924,6 +924,9 @@ resource "aws_instance" "block1" {
   instance_type = "t3.micro"
   key_name  = "tf-key"
   security_groups = ["default"]
+tags = {
+    Name = "my-instance"
+   }
 }
 
 
@@ -1074,3 +1077,99 @@ module "server" {
 
 Task : create VPC
        create SG script and call it by module
+
+
+provider "aws" {
+ region = "us-west-1"
+}
+
+module "server" {
+   source = "../../scripts/instance"
+
+   image_id = "ami-0365b80399e44652e"
+   i_type = "t3.small"
+   key_pair = "nck"
+
+   tags = {
+    Name = "my-instance"
+   }
+}
+
+
+
+vi variable.tf
+
+variable "vpc_cidr" {}
+variable "pub_cidr" {}
+variable "pri_cidr" {}
+
+vi main.tf
+
+resource "aws_vpc" "my_vpc"{
+   cidr_blocks = var.vpc_cidr
+   tags = {
+    Name = "vpc-01"
+   }
+}
+
+
+resource "aws_subnet" "pub_sub" {
+  cidr_blocks = var.pub_cidr
+  map_public_ip_on_launch = true
+  availability_zone = "ap-sout-1a"
+  vpc_id = aws_vpc.my_vpc.id
+}
+
+resource "aws_subnet" "pri_sub" {
+  cidr_blocks = var.pri_cidr
+  availability_zone = "ap-sout-1b"
+  vpc_id = aws_vpc.my_vpc.id
+}
+
+resource "aws_internet_gateway" "my_igw" {
+  tags = {
+    Name = "my-igw"
+  }
+
+  vpc_id = aws_vpc.my_vpc.id
+}
+
+
+resource "aws_default_route_table"  "mrt" {
+  default_route_table_id = aws_vpc.my_vpc.default_route_table_id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.my_igw.id
+  }
+}
+
+
+
+
+
+module "vpc" {
+  source = "/home/ec2-user/scripts/vpc/"
+
+  vpc_cidr = "10.0.0.0/24"
+  pub_cidr = "10.0.0.0/25"
+  pri_cidr = "10.0.0.128/25"
+}
+
+module "sg" {
+ source = "/home/ec2-user/scripts/sg/"
+
+ vpc_id = module.vpc.vpc_out
+}
+
+module "server" {
+   source = "../../scripts/instance"
+
+   image_id = "ami-0365b80399e44652e"
+   i_type = "t3.small"
+   key_pair = "nck"
+   sg = module.sg.sg_out
+   subnet_id = module.vpc.pub_out
+
+   
+}
