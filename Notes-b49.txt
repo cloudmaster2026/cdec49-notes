@@ -893,10 +893,10 @@ Types of Block:
 provider block {} -> it tells machine which cloud provider to be use eg-  aws, gcp, azure
 resource {}  -> what resource to be create by the script
 variable {}  ->  Block use to prevent values to get hardcode
-output {} -> 
+output {} -> To get the value store tranfer/refer explicitly
 data {} ->  A block written to call existing infra available on cloud, created via console into your terrform script.
-module {} -> Block use to reuse the existing modules. {Reuseabilit}
-terraform {}
+module {} -> Block use to reuse the existing modules. {Reuseability}
+terraform {} -> 
 
 
 Arguments Refrence -> what we gives in the script
@@ -1170,6 +1170,27 @@ module "server" {
    key_pair = "nck"
    sg = module.sg.sg_out
    subnet_id = module.vpc.pub_out
+}
 
-   
+
+terraform.tfstate *******   -> it keeps the record of my Infrastructure created by terrafom .tf file.
+terraform.tfstate.backup **** 
+
+
+
+->  tfstate file management
+
+store this on common/remote location so devops engineers can properly and share and use.
+
+S3 service of aws can store this file.
+
+
+remote backend:
+
+terraform {
+  backend "s3" {
+    bucket = "tfstate-manangement-b49 "
+    key = "my.tfstate"
+    region = "us-west-1"
+  }
 }
