@@ -878,6 +878,12 @@ number =  4565
 boolean = true   false
 list = ["apple","banana","kiwi","apple","kiwi"]
 set = {"apple","banana","kiwi","apple"}
+map = {fruit="apple", laptop="mac"}
+
+
+
+Name = {girls="a b c", boys= "x","y","z"}
+
 
 name = ["kuldeep","balaji","aditya","kuldeep","abhijit"]
 
@@ -1194,3 +1200,45 @@ terraform {
     region = "us-west-1"
   }
 }
+
+What is loop?
+
+terraform Loops  {count, for_each, for}
+
+count loop:
+
+resource "aws_instance" "block1" {
+  count  = 10
+  ami = "ami-0ff266486ab341a51"
+  instance_type = "t3.micro"
+  key_name  = "tf-key"
+  security_groups = ["default"]
+   tags = {
+     Name = "my-instance"
+    }
+}
+
+for_each loop: 
+
+variable "i_type" {
+  default = {first="t3.micro", second="t3.medium", third="t3.large", fourth="t3.micro"}
+}
+
+
+resource "aws_instance" "block1" {
+  for_each = var.i_type
+  ami = "ami-0ff266486ab341a51"
+  instance_type = each.value
+  key_name  = "tf-key"
+  security_groups = ["default"]
+   tags = {
+     Name = each.key
+    }
+}
+
+
+
+Terraform workspace
+
+
+
