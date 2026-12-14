@@ -1241,4 +1241,66 @@ resource "aws_instance" "block1" {
 Terraform workspace
 
 
+Terraform provisioners:
 
+Extra work -> server creation - transfer a file into it
+
+provisioners type : file provisioners, remote-exec provisioner, local-exec provisioner
+
+
+for ssh: private key, port no, ip-address, username
+
+vi file.txt
+Hello Cloudblitz
+everthing good
+
+
+
+
+resource "aws_instance" "block1" {
+  ami = ""
+  instance_type = "t3.micro"
+  key_name  = "nck-su"
+  security_groups = ["default"]
+
+  connection {
+     type = "ssh"
+     username = "ec2-user"
+     private_key = "./nck-su.pem" 
+     host = self.public_ip
+  }
+
+  provisioner "file" {
+    source = "./file.txt"
+    destination = "/home/ec2-user/file.txt"
+
+
+
+resource "aws_instance" "block1" {
+  ami = "ami-0e46f1bab509edbe1"
+  instance_type = "t3.micro"
+  key_name  = "nck-su"
+  security_groups = ["default"]
+
+  connection {
+     type = "ssh"
+     user = "ec2-user"
+     private_key = file("./nck-su.pem") 
+     host = self.public_ip
+  }
+
+  provisioner "file" {
+    source = "./file.txt"
+    destination = "/home/ec2-user/file.txt"
+  }
+
+   provisioner "remote-exec" {
+    inline = [
+         "mkdir hello" ,
+         "touch demofile",
+         "echo hello cloud > demofile"
+    ]
+   }
+}
+  }
+}
